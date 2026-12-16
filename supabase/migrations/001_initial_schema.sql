@@ -197,3 +197,17 @@ returns boolean language sql security definer stable as $$
 $$;
 grant execute on function public.is_bootstrap() to anon, authenticated;
 grant execute on function public.current_user_role() to authenticated;
+
+-- Table grants for the API roles.
+-- RLS alone is NOT enough: Postgres checks table GRANTs BEFORE policies, so
+-- without these every query from the app fails with "permission denied for
+-- table ..." (the app swallows the error and shows empty/restricted screens).
+-- Idempotent; default privileges also cover tables created by future
+-- migrations run as the same role.
+grant usage on schema public to anon, authenticated, service_role;
+grant select, insert, update, delete on all tables in schema public to anon, authenticated, service_role;
+grant usage, select on all sequences in schema public to anon, authenticated, service_role;
+grant execute on all functions in schema public to anon, authenticated, service_role;
+alter default privileges in schema public grant select, insert, update, delete on tables to anon, authenticated, service_role;
+alter default privileges in schema public grant usage, select on sequences to anon, authenticated, service_role;
+alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
