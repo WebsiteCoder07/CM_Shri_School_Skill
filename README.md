@@ -31,9 +31,20 @@ supabase/migrations/001_initial_schema.sql
 public/logo.svg (replace with official logo — see below)
 ```
 
-## Official Logo
+## Official Logo & Colour Palette
 
-Do **not** recreate the official logo. Place the school's official logo file at `public/logo.png` (or `.svg`) and update `src/components/layout/Logo.tsx` to render `<img src="/logo.png" alt="CM Shri School logo" />`. The current `public/logo.svg` is a temporary placeholder.
+The official CM Shri School logo (provided by the school administrator) is included at `public/logo.jpg` and is used automatically in the sidebar, auth pages, favicon and web manifest (`Logo.tsx` falls back to a neutral "CM" monogram only if the file is missing — never a broken image).
+
+The website palette is extracted directly from the logo:
+
+| Colour | Hex | Usage |
+|---|---|---|
+| White | `#ffffff` | Default (light) theme background |
+| Navy blue | `#274a6c` (+ scale) | Primary buttons, links, active nav, gradients |
+| Lotus gold | `#efaf11` (+ scale) | Hero highlights, primary CTA, accents |
+| Flame red | `#d93f1a` (+ scale) | Destructive actions, accents |
+
+Dark theme is opt-in via the header toggle. To update the logo later, simply replace `public/logo.jpg` with the new file (same name).
 
 ## Supabase Setup (5 minutes, once)
 

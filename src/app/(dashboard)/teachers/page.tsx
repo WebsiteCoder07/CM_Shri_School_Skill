@@ -76,7 +76,7 @@ export default function TeachersPage() {
               <td>{t.email}</td>
               <td><Select value={t.role} onChange={e=>changeRole(t, e.target.value as any)} className="h-8 w-28"><option value="teacher">Teacher</option><option value="admin">Admin</option></Select></td>
               <td className="text-slate-500">{new Date(t.created_at).toLocaleDateString("en-IN")}</td>
-              <td className="text-right"><button onClick={()=>setDeleting(t)} className="rounded-lg p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30" aria-label="Delete"><Trash2 className="h-4 w-4" /></button></td>
+              <td className="text-right"><button onClick={()=>setDeleting(t)} className="rounded-lg p-1.5 text-flame-600 hover:bg-flame-50 dark:hover:bg-flame-950/30" aria-label="Delete"><Trash2 className="h-4 w-4" /></button></td>
             </tr>))}</tbody>
         </table></div>
       </CardContent></Card>

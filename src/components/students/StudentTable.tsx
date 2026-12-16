@@ -33,7 +33,7 @@ export function StudentTable({ students, onEdit, onDelete, sortKey, setSortKey }
               <td className="px-4 py-3"><div className="flex justify-end gap-1">
                 <Link href={`/students/${s.id}`} className="rounded-lg p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="View"><Eye className="h-4 w-4" /></Link>
                 <button onClick={()=>onEdit(s)} className="rounded-lg p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Edit"><Pencil className="h-4 w-4" /></button>
-                <button onClick={()=>onDelete(s)} className="rounded-lg p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30" aria-label="Delete"><Trash2 className="h-4 w-4" /></button>
+                <button onClick={()=>onDelete(s)} className="rounded-lg p-1.5 text-flame-600 hover:bg-flame-50 dark:hover:bg-flame-950/30" aria-label="Delete"><Trash2 className="h-4 w-4" /></button>
               </div></td>
             </tr>
           ))}

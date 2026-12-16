@@ -44,8 +44,8 @@ export default function DashboardPage() {
   }, [supabase]);
 
   const stats = [
-    { label: "Total Students", value: totalStudents, icon: Users, href: "/students" },
-    { label: "Skill Categories", value: totalCategories, icon: Layers, href: "/categories" },
+    { label: "Total Students", value: totalStudents, icon: Users, href: "/students", tint: "bg-flame-50 text-flame-600 dark:bg-flame-950/50 dark:text-flame-400" },
+    { label: "Skill Categories", value: totalCategories, icon: Layers, href: "/categories", tint: "bg-gold-100 text-gold-700 dark:bg-gold-950/50 dark:text-gold-400" },
   ];
 
   return (
@@ -55,13 +55,18 @@ export default function DashboardPage() {
           <strong>Database tables not found.</strong> Set <code>SUPABASE_DB_URL</code> in Netlify (the migration then runs automatically on every deploy), or run <code>supabase/migrations/001_initial_schema.sql</code> once in the Supabase SQL Editor.
         </div>
       )}
-      <motion.div initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} className="rounded-3xl bg-gradient-to-r from-brand-700 via-brand-600 to-navy-900 p-6 text-white shadow-soft lg:p-8">
-        <h1 className="font-display text-2xl font-bold lg:text-3xl">Welcome back, {profile?.full_name ?? "Teacher"}</h1>
-        <p className="mt-1 text-brand-100">Manage students and their skills across all categories.</p>
-        <div className="mt-5 flex flex-wrap gap-2">
-          <Link href="/students"><Button variant="secondary" size="sm"><UserPlus className="h-4 w-4" /> Add Student</Button></Link>
-          <Link href="/categories"><Button variant="outline" size="sm" className="bg-white/10 text-white border-white/20 hover:bg-white/20"><FolderPlus className="h-4 w-4" /> New Category</Button></Link>
-          <Link href="/activity"><Button variant="ghost" size="sm" className="text-white hover:bg-white/10"><History className="h-4 w-4" /> Activity</Button></Link>
+      <motion.div initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-navy-900 via-brand-800 to-brand-600 p-6 text-white shadow-soft lg:p-8">
+        <div className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full bg-gold-400/30 blur-2xl" />
+        <div className="pointer-events-none absolute -bottom-16 left-1/3 h-44 w-44 rounded-full bg-flame-500/20 blur-2xl" />
+        <div className="relative">
+          <h1 className="font-display text-2xl font-bold lg:text-3xl">Welcome back, {profile?.full_name ?? "Teacher"}</h1>
+          <div className="mt-3 h-1 w-16 rounded-full bg-gradient-to-r from-gold-400 to-flame-500" />
+          <p className="mt-3 text-brand-100">Manage students and their skills across all categories.</p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <Link href="/students"><Button size="sm" className="bg-gold-500 text-navy-950 hover:bg-gold-400"><UserPlus className="h-4 w-4" /> Add Student</Button></Link>
+            <Link href="/categories"><Button variant="outline" size="sm" className="border-white/25 bg-white/10 text-white hover:bg-white/20"><FolderPlus className="h-4 w-4" /> New Category</Button></Link>
+            <Link href="/activity"><Button variant="ghost" size="sm" className="text-white hover:bg-white/10"><History className="h-4 w-4" /> Activity</Button></Link>
+          </div>
         </div>
       </motion.div>
 
@@ -70,7 +75,7 @@ export default function DashboardPage() {
           <Link key={s.label} href={s.href}>
             <Card className="transition hover:shadow-soft">
               <CardContent className="flex items-center gap-4 pt-5">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 dark:bg-brand-950"><s.icon className="h-6 w-6" /></div>
+                <div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${s.tint}`}><s.icon className="h-6 w-6" /></div>
                 <div>
                   <div className="text-sm text-slate-500">{s.label}</div>
                   <div className="font-display text-3xl font-bold">{loading ? "…" : s.value}</div>
