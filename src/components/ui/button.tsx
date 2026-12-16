@@ -8,7 +8,7 @@ export function Button({ className, variant="primary", size="md", ...props }: Bu
     secondary: "bg-navy-950 text-white hover:bg-navy-900",
     outline: "border border-slate-200 bg-white hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800",
     ghost: "hover:bg-slate-100 dark:hover:bg-slate-800",
-    danger: "bg-red-600 text-white hover:bg-red-700",
+    danger: "bg-flame-600 text-white hover:bg-flame-700",
   };
   const sizes = { sm: "h-8 px-3 text-sm", md: "h-10 px-4 text-sm", lg: "h-11 px-6 text-base" };
   return <button className={cn(base, variants[variant], sizes[size], className)} {...props} />;

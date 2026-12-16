@@ -155,16 +155,16 @@ create policy "photos_auth_delete" on storage.objects for delete using (bucket_i
 
 -- Seed default categories (idempotent)
 insert into public.skill_categories (name, description, icon, color) values
-  ('Web Designing','Design and build modern, responsive websites.','Layout','#2563eb'),
-  ('App Development','Build mobile and web applications.','Smartphone','#7c3aed'),
-  ('Robotics','Design, build and program robots.','Bot','#0891b2'),
-  ('Artificial Intelligence','Explore AI concepts and tools.','Brain','#db2777'),
-  ('Machine Learning','Learn data-driven models and prediction.','LineChart','#ea580c'),
-  ('Graphic Designing','Visual design, branding and illustration.','Palette','#16a34a'),
-  ('Coding and Programming','Core programming fundamentals and problem solving.','Code','#1d4ed8'),
-  ('Electronics','Circuits, sensors and embedded systems.','Cpu','#9333ea'),
-  ('3D Designing','3D modelling, animation and printing.','Box','#0f766e'),
-  ('Digital Marketing','SEO, content and social media marketing.','TrendingUp','#be185d')
+  ('Web Designing','Design and build modern, responsive websites.','Layout','#274a6c'),
+  'App Development','Build mobile and web applications.','Smartphone','#2f5478',
+  'Robotics','Design, build and program robots.','Bot','#3a7ca5',
+  'Artificial Intelligence','Explore AI concepts and tools.','Brain','#d93f1a',
+  'Machine Learning','Learn data-driven models and prediction.','LineChart','#b73315',
+  'Graphic Designing','Visual design, branding and illustration.','Palette','#efaf11',
+  'Coding and Programming','Core programming fundamentals and problem solving.','Code','#1f3d59',
+  'Electronics','Circuits, sensors and embedded systems.','Cpu','#d1930a',
+  '3D Designing','3D modelling, animation and printing.','Box','#4d78a4',
+  'Digital Marketing','SEO, content and social media marketing.','TrendingUp','#962d16'
 on conflict (name) do nothing;
 
 -- Handle new user -> create profile automatically.

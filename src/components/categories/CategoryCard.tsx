@@ -15,7 +15,7 @@ export function CategoryCard({ c, onEdit, onDelete, canManage }: { c: SkillCateg
       {canManage && (
         <div className="absolute right-3 top-3 flex gap-1 opacity-0 transition group-hover:opacity-100">
           <button onClick={()=>onEdit(c)} className="rounded-lg bg-white/90 p-1.5 shadow hover:bg-white dark:bg-slate-800" aria-label="Edit"><Pencil className="h-4 w-4" /></button>
-          <button onClick={()=>onDelete(c)} className="rounded-lg bg-white/90 p-1.5 text-red-600 shadow hover:bg-white dark:bg-slate-800" aria-label="Delete"><Trash2 className="h-4 w-4" /></button>
+          <button onClick={()=>onDelete(c)} className="rounded-lg bg-white/90 p-1.5 text-flame-600 shadow hover:bg-white dark:bg-slate-800" aria-label="Delete"><Trash2 className="h-4 w-4" /></button>
         </div>
       )}
     </motion.div>

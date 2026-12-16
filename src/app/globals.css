@@ -4,7 +4,7 @@
 @tailwind utilities;
 :root { color-scheme: light; }
 .dark { color-scheme: dark; }
-body { @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased; }
+body { @apply bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased; }
 * { scroll-behavior: smooth; }
 @media print {
   aside, header, .no-print { display: none !important; }

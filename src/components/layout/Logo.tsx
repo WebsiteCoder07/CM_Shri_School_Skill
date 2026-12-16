@@ -5,7 +5,7 @@ import { useState } from "react";
 // Uses the official logo file when present at /logo.png (or /logo.jpg, /logo.svg).
 // Falls back to a neutral CM monogram until the official file is added —
 // never renders a broken image.
-const LOGO_SOURCES = ["/logo.png", "/logo.jpg", "/logo.jpeg", "/logo.svg"];
+const LOGO_SOURCES = ["/logo.jpg", "/logo.png", "/logo.svg"];
 
 export function Logo({ compact = false }: { compact?: boolean }) {
   const [srcIndex, setSrcIndex] = useState(0);
