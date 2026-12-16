@@ -14,8 +14,20 @@ A production-quality web application for authorised school teachers to manage st
 
 ## Tech Stack
 
-- **Frontend:** Next.js 14 (App Router), TypeScript, Tailwind CSS, Lucide icons, Framer Motion, react-hot-toast
+- **Frontend:** Next.js 16 (App Router, Turbopack), React 19, TypeScript, Tailwind CSS, Lucide icons, Framer Motion, react-hot-toast
 - **Backend:** Supabase — Auth, PostgreSQL, Storage, Row Level Security (RLS)
+
+## Security
+
+- **Authentication:** Supabase Auth — bcrypt-hashed passwords, HTTP-only session cookies, no plaintext anywhere, forgot/reset via Supabase email.
+- **Authorisation:** ADMIN/TEACHER roles enforced **server-side** on every admin API route *and* at the database via Row Level Security — the UI hiding a button is never the only guard.
+- **Secrets:** only `.env.example` placeholders are committed; the service-role key exists solely in Netlify server env vars and is never bundled into frontend code.
+- **HTTP security headers** (via `next.config.mjs`): Content-Security-Policy, `X-Frame-Options: DENY`, `nosniff`, HSTS, Referrer-Policy, Permissions-Policy; `X-Powered-By` removed.
+- **Rate limiting** on server-side account APIs (defence in depth on top of Supabase Auth's own limits).
+- **Input validation** on every form and API payload; duplicate roll numbers blocked at the database constraint level.
+- **Audit trail:** create/update/delete actions recorded in `activity_logs`.
+- **Dependencies:** `npm audit` → 0 vulnerabilities; running on a supported, patched Next.js/React line (no EOL frameworks).
+- **Privacy:** student photos and phone numbers are only reachable by signed-in school staff; obtain school approval/consent before entering real records.
 
 ## Project Structure
 

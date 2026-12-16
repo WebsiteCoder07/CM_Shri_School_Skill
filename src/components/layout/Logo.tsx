@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import { useState } from "react";
 
 // Uses the official logo file when present at /logo.png (or /logo.jpg, /logo.svg).
@@ -14,10 +15,11 @@ export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <Link href="/dashboard" className="flex items-center gap-3">
       {src ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <Image
           src={src}
           alt="CM Shri School logo"
+          width={40}
+          height={40}
           className="h-10 w-10 rounded-xl object-contain shadow-sm"
           onError={() => setSrcIndex((i) => i + 1)}
         />
