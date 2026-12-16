@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Users, Layers, Plus, Search, UserPlus, FolderPlus, History } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 import type { Student, ActivityLog } from "@/lib/types";
@@ -20,6 +21,7 @@ export default function DashboardPage() {
   const [recent, setRecent] = useState<Student[]>([]);
   const [activity, setActivity] = useState<ActivityLog[]>([]);
   const [loading, setLoading] = useState(true);
+  const [schemaMissing, setSchemaMissing] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -29,6 +31,10 @@ export default function DashboardPage() {
         supabase.from("students").select("*, category:skill_categories(name)").order("created_at", { ascending: false }).limit(5),
         supabase.from("activity_logs").select("*").order("created_at", { ascending: false }).limit(8),
       ]);
+      const missing = [sCount.error, cCount.error, recentRes.error].some(
+        (e: any) => e && (e.code === "42P01" || e.code === "PGRST205" || String(e.message).includes("does not exist"))
+      );
+      setSchemaMissing(missing);
       setTotalStudents(sCount.count ?? 0);
       setTotalCategories(cCount.count ?? 0);
       setRecent((recentRes.data as any) ?? []);
@@ -44,6 +50,11 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
+      {schemaMissing && (
+        <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-200">
+          <strong>Database tables not found.</strong> Set <code>SUPABASE_DB_URL</code> in Netlify (the migration then runs automatically on every deploy), or run <code>supabase/migrations/001_initial_schema.sql</code> once in the Supabase SQL Editor.
+        </div>
+      )}
       <motion.div initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} className="rounded-3xl bg-gradient-to-r from-brand-700 via-brand-600 to-navy-900 p-6 text-white shadow-soft lg:p-8">
         <h1 className="font-display text-2xl font-bold lg:text-3xl">Welcome back, {profile?.full_name ?? "Teacher"}</h1>
         <p className="mt-1 text-brand-100">Manage students and their skills across all categories.</p>
@@ -75,7 +86,7 @@ export default function DashboardPage() {
           <CardContent className="pt-5">
             <div className="mb-3 flex items-center justify-between"><h2 className="font-display font-semibold">Recently added students</h2><Link href="/students" className="text-sm text-brand-600 hover:underline">View all</Link></div>
             {loading ? <div className="space-y-2"><Skeleton className="h-12" /><Skeleton className="h-12" /><Skeleton className="h-12" /></div> :
-              recent.length === 0 ? <p className="py-8 text-center text-sm text-slate-500">No students yet. Add your first student.</p> :
+              recent.length === 0 ? <EmptyState title="No students yet" hint="Add your first student with the quick action above." /> :
               <ul className="divide-y divide-slate-100 dark:divide-slate-800">
                 {recent.map(s => (
                   <li key={s.id} className="flex items-center gap-3 py-3">
@@ -91,7 +102,7 @@ export default function DashboardPage() {
           <CardContent className="pt-5">
             <div className="mb-3 flex items-center justify-between"><h2 className="font-display font-semibold">Recent activity</h2><Link href="/activity" className="text-sm text-brand-600 hover:underline">View all</Link></div>
             {loading ? <div className="space-y-2"><Skeleton className="h-12" /><Skeleton className="h-12" /></div> :
-              activity.length === 0 ? <p className="py-8 text-center text-sm text-slate-500">No activity yet.</p> :
+              activity.length === 0 ? <EmptyState title="No activity yet" hint="Actions like adding or editing records will appear here." /> :
               <ul className="divide-y divide-slate-100 dark:divide-slate-800">
                 {activity.map(a => (
                   <li key={a.id} className="py-3 text-sm"><span className="font-medium capitalize">{a.action}</span> <span className="text-slate-500">{a.entity_type}</span> <span className="text-slate-400">• {a.user_email ?? ""}</span><div className="text-xs text-slate-400">{formatDate(a.created_at)}</div></li>

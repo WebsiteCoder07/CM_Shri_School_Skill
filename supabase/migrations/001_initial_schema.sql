@@ -167,14 +167,33 @@ insert into public.skill_categories (name, description, icon, color) values
   ('Digital Marketing','SEO, content and social media marketing.','TrendingUp','#be185d')
 on conflict (name) do nothing;
 
--- Handle new user -> create profile automatically
+-- Handle new user -> create profile automatically.
+-- The FIRST account ever created becomes ADMIN so the school can bootstrap
+-- with zero manual SQL; every later account defaults to TEACHER.
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer as $$
+declare
+  is_first boolean;
 begin
+  select not exists (select 1 from public.profiles) into is_first;
   insert into public.profiles (id, email, full_name, role)
-  values (new.id, new.email, coalesce(new.raw_user_meta_data->>'full_name', split_part(new.email,'@',1)), 'teacher')
+  values (
+    new.id,
+    new.email,
+    coalesce(new.raw_user_meta_data->>'full_name', split_part(new.email,'@',1)),
+    case when is_first then 'admin'::public.user_role else 'teacher'::public.user_role end
+  )
   on conflict (id) do nothing;
   return new;
 end; $$;
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users for each row execute function public.handle_new_user();
+
+-- Bootstrap probe: lets the sign-up page (anon) check if ANY account exists yet,
+-- so the first visitor can create the first admin without manual setup.
+create or replace function public.is_bootstrap()
+returns boolean language sql security definer stable as $$
+  select not exists (select 1 from public.profiles);
+$$;
+grant execute on function public.is_bootstrap() to anon, authenticated;
+grant execute on function public.current_user_role() to authenticated;
