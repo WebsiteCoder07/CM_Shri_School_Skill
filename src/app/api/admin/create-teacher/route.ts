@@ -1,0 +1,28 @@
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/server";
+
+export async function POST(req: NextRequest) {
+  try {
+    const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
+    if ((profile as any)?.role !== "admin") return NextResponse.json({ error: "Admin only" }, { status: 403 });
+
+    const { email, password, full_name, role } = await req.json();
+    if (!email || !password || !full_name) return NextResponse.json({ error: "Missing fields" }, { status: 400 });
+
+    const admin = createAdminClient();
+    const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { full_name } });
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+
+    // Upsert profile with requested role (trigger may have created teacher profile)
+    const { error: pErr } = await admin.from("profiles").upsert({ id: data.user.id, email, full_name, role: role === "admin" ? "admin" : "teacher" });
+    if (pErr) return NextResponse.json({ error: pErr.message }, { status: 400 });
+
+    return NextResponse.json({ ok: true, id: data.user.id });
+  } catch (e: any) {
+    return NextResponse.json({ error: e.message ?? "Server error" }, { status: 500 });
+  }
+}
