@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDate } from "@/lib/utils";
+import { EmptyState } from "@/components/ui/empty-state";
 import type { ActivityLog } from "@/lib/types";
 export default function ActivityPage() {
   const supabase = createClient();
@@ -20,7 +21,7 @@ export default function ActivityPage() {
     <div className="space-y-5">
       <div><h1 className="font-display text-2xl font-bold">Activity History</h1><p className="text-sm text-slate-500">Audit log of important changes</p></div>
       <Card><CardContent className="pt-5">
-        {items.length===0 ? <p className="py-10 text-center text-sm text-slate-500">No activity yet.</p> :
+        {items.length===0 ? <EmptyState title="No activity yet" hint="Important changes will be audited here." /> :
         <ul className="divide-y divide-slate-100 dark:divide-slate-800">
           {items.map(a=>(
             <li key={a.id} className="py-3 text-sm">

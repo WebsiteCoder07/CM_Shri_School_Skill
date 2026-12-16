@@ -35,36 +35,57 @@ public/logo.svg (replace with official logo — see below)
 
 Do **not** recreate the official logo. Place the school's official logo file at `public/logo.png` (or `.svg`) and update `src/components/layout/Logo.tsx` to render `<img src="/logo.png" alt="CM Shri School logo" />`. The current `public/logo.svg` is a temporary placeholder.
 
-## Supabase Setup (required)
+## Supabase Setup (5 minutes, once)
 
 1. Create a project at https://supabase.com.
-2. In **SQL Editor**, run `supabase/migrations/001_initial_schema.sql` (creates tables, indexes, RLS policies, storage bucket, seed categories, and the `handle_new_user` trigger).
-3. In **Authentication → Providers → Email**, ensure Email is enabled. In **Authentication → URL Configuration**, add your site URL and `http://localhost:3000/reset-password` to allowed redirect URLs.
-4. Copy `.env.example` to `.env.local` and fill:
+2. In **SQL Editor**, run `supabase/migrations/001_initial_schema.sql`
+   — *or skip this*: if you set `SUPABASE_DB_URL` in Netlify (step 5 below), the migration runs automatically on every deploy.
+3. In **Authentication → URL Configuration**, set **Site URL** to your live site (e.g. `https://your-site.netlify.app`) and add `https://your-site.netlify.app/auth/callback` to redirect URLs.
+   - Email/password sign-in works immediately (Supabase sends a confirmation email on first sign-up).
+   - **Google sign-in (optional):** Authentication → Providers → Google → enable, paste OAuth Client ID + Secret from Google Cloud Console, add `https://your-site.netlify.app/auth/callback` as an authorized redirect URI in Google Cloud.
+4. Copy `.env.example` to `.env.local` (local dev) — placeholders only:
    ```
    NEXT_PUBLIC_SUPABASE_URL=https://<ref>.supabase.co
    NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon key>
    SUPABASE_SERVICE_ROLE_KEY=<service role key — server only>
    NEXT_PUBLIC_SITE_URL=http://localhost:3000
+   SUPABASE_DB_URL=postgres://postgres.<ref>:<password>@pooler.supabase.com:5432/postgres
    ```
-5. Create the first admin: sign up via `/register`, then in Supabase Table Editor set `profiles.role = 'admin'` for that user (or run `update profiles set role='admin' where email='you@school.edu';`). All further teachers are created from **Teachers → Invite Teacher** (uses the server-side admin API, so admins stay logged in).
 
-> **Security:** Never commit `.env.local`, service-role keys, or real student data. The service-role key is only used in `src/app/api/admin/*` server routes. RLS is enabled on all tables; only authenticated users can read/write.
+### First account = Admin (zero manual SQL)
+
+Open `/register` (linked from the login page). **The very first account created is automatically promoted to ADMIN** by a database trigger — no manual role editing. Every account created afterwards defaults to `teacher`. All further teachers are invited from **Teachers → Invite Teacher** (server-side admin API; admins stay logged in).
+
+> **Security:** Never commit `.env.local`, service-role keys, or real student data. The service-role key is used only inside `src/app/api/admin/*` server routes. RLS is enabled on all tables; only authenticated users can read/write.
+>
+> After onboarding, in Supabase **Authentication → Providers → Email** you can turn **off "Allow new users to sign up"** so nobody can self-register — accounts are then created only by an admin.
+
+## Deploy on Netlify (no manual file running)
+
+1. Push this repo to GitHub, then in Netlify: **Add new site → Import an existing project** and pick the repo.
+2. Netlify picks up `netlify.toml` automatically (Next.js runtime + Node 20). Build command: `node scripts/setup-db.mjs && npm run build`.
+3. In **Site settings → Environment variables**, add:
+   | Variable | Where it comes from |
+   |---|---|
+   | `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → API |
+   | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase → Project Settings → API |
+   | `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project Settings → API (keep secret) |
+   | `SUPABASE_DB_URL` | Supabase → Dashboard → Connect → Postgres (session pooler) |
+4. Deploy. The build applies the database migration automatically — no SQL to run by hand.
+5. Open the site → **Create the first admin account** → you're in.
+
+If a variable is missing, the app shows a friendly setup screen listing exactly what to add (it never crashes). If the database isn't reachable, the dashboard shows a banner with instructions.
 
 ## Local Development
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
-npm run build      # production build
-npm run start
+cp .env.example .env.local   # fill with your Supabase values
+node scripts/setup-db.mjs    # optional: apply migrations locally
+npm run dev                  # http://localhost:3000
+npm run build                # production build (type-checks too)
 ```
 
-## Deployment (Vercel)
-
-1. Push to GitHub (this repo).
-2. Import into Vercel, set the four env vars above (Production + Preview).
-3. Deploy. Add your production URL to Supabase Auth redirect URLs.
 
 ## Database Schema
 

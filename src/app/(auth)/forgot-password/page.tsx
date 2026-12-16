@@ -12,7 +12,7 @@ export default function ForgotPage() {
   const [loading, setLoading] = useState(false);
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setLoading(true);
-    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/auth/callback?next=/reset-password` });
     setLoading(false);
     if (error) toast.error(error.message); else toast.success("Password reset link sent. Check your email.");
   }

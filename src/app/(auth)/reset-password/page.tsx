@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Input, Label } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,13 @@ export default function ResetPage() {
   const supabase = createClient();
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  useEffect(() => { supabase.auth.getSession().then(({ data }) => { if (!data.session) toast("Open the reset link from your email to continue."); }); }, [supabase]);
+  const searchParams = useSearchParams();
+  useEffect(() => {
+    const code = searchParams.get("code");
+    if (code) { router.replace(`/auth/callback?next=/reset-password&code=${encodeURIComponent(code)}`); return; }
+    supabase.auth.getSession().then(({ data }) => { if (!data.session) toast("Open the reset link from your email to continue."); });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setLoading(true);
     const { error } = await supabase.auth.updateUser({ password });

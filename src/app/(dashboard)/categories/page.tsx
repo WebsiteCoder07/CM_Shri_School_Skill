@@ -8,6 +8,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input, Select, Label } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Plus, Search } from "lucide-react";
 import type { SkillCategory } from "@/lib/types";
 import toast from "react-hot-toast";
@@ -87,7 +88,7 @@ export default function CategoriesPage() {
       </div>
       {!canManage && <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">Only administrators can create, edit or delete categories. You can view categories and manage students.</p>}
       {loading ? <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"><Skeleton className="h-40" /><Skeleton className="h-40" /><Skeleton className="h-40" /></div> :
-        filtered.length === 0 ? <div className="rounded-2xl border border-dashed p-12 text-center text-slate-500">No categories found. {canManage && "Create your first category."}</div> :
+        filtered.length === 0 ? <div className="rounded-2xl border border-dashed"><EmptyState title="No categories found" hint={canManage ? "Create your first skill category to get started." : undefined} /></div> :
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map(c => <CategoryCard key={c.id} c={c} canManage={canManage} onEdit={(x)=>{ setEditing(x); setOpen(true); }} onDelete={(x)=>{ setDeleting(x); setReassignTo(""); }} />)}
         </div>}
