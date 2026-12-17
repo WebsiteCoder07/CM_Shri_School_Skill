@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
+import { StudentRatingStars } from "@/components/students/StudentRatingStars";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Users, Layers, Plus, Search, UserPlus, FolderPlus, History } from "lucide-react";
@@ -52,7 +53,7 @@ export default function DashboardPage() {
     <div className="space-y-6">
       {schemaMissing && (
         <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-200">
-          <strong>Database tables not found.</strong> Set <code>SUPABASE_DB_URL</code> in Netlify (the migration then runs automatically on every deploy), or run <code>supabase/migrations/001_initial_schema.sql</code> once in the Supabase SQL Editor.
+          <strong>Database tables not found.</strong> Set <code>SUPABASE_DB_URL</code> in Netlify (migrations then run automatically on deploy), or apply all files in <code>supabase/migrations/</code> in filename order in the Supabase SQL Editor.
         </div>
       )}
       <motion.div initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-navy-900 via-brand-800 to-brand-600 p-6 text-white shadow-soft lg:p-8">
@@ -96,7 +97,7 @@ export default function DashboardPage() {
                 {recent.map(s => (
                   <li key={s.id} className="flex items-center gap-3 py-3">
                     <Avatar name={s.full_name} src={s.photo_url} size="sm" />
-                    <div className="min-w-0 flex-1"><div className="truncate font-medium">{s.full_name}</div><div className="text-xs text-slate-500">{s.category?.name ?? ""} • Class {s.class}-{s.section}</div></div>
+                    <div className="min-w-0 flex-1"><div className="truncate font-medium">{s.full_name}</div><div className="text-xs text-slate-500">{s.category?.name ?? ""} • Class {s.class}-{s.section}</div><div className="mt-1"><StudentRatingStars rating={s.rating} /></div></div>
                     <span className="text-xs text-slate-400">{formatDate(s.created_at)}</span>
                   </li>
                 ))}

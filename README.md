@@ -39,7 +39,7 @@ src/
     api/admin/create-teacher, api/admin/delete-teacher
   components/ (ui, layout, students, categories)
   lib/ (supabase client/server, auth context, types, utils)
-supabase/migrations/001_initial_schema.sql
+supabase/migrations/ (initial schema and incremental database updates)
 public/logo.svg (replace with official logo — see below)
 ```
 
@@ -61,8 +61,8 @@ Dark theme is opt-in via the header toggle. To update the logo later, simply rep
 ## Supabase Setup (5 minutes, once)
 
 1. Create a project at https://supabase.com.
-2. In **SQL Editor**, run `supabase/migrations/001_initial_schema.sql`
-   — *or skip this*: if you set `SUPABASE_DB_URL` in Netlify (step 5 below), the migration runs automatically on every deploy.
+2. In **SQL Editor**, run all SQL files in `supabase/migrations/` in filename order
+   — *or skip this*: if you set `SUPABASE_DB_URL` in Netlify (step 5 below), migrations run automatically on every deploy.
 3. In **Authentication → URL Configuration**, set **Site URL** to your live site (e.g. `https://your-site.netlify.app`) and add `https://your-site.netlify.app/auth/callback` to redirect URLs.
    - Email/password sign-in works immediately (Supabase sends a confirmation email on first sign-up).
    - **Google sign-in (optional):** Authentication → Providers → Google → enable, paste OAuth Client ID + Secret from Google Cloud Console, add `https://your-site.netlify.app/auth/callback` as an authorized redirect URI in Google Cloud.
@@ -75,13 +75,11 @@ Dark theme is opt-in via the header toggle. To update the logo later, simply rep
    SUPABASE_DB_URL=postgres://postgres.<ref>:<password>@pooler.supabase.com:5432/postgres
    ```
 
-### First account = Admin (zero manual SQL)
+### First three accounts = Admin (zero manual SQL)
 
-Open `/register` (linked from the login page). **The very first account created is automatically promoted to ADMIN** by a database trigger — no manual role editing. Every account created afterwards defaults to `teacher`. All further teachers are invited from **Teachers → Invite Teacher** (server-side admin API; admins stay logged in).
+Open `/register` (linked from the login page). **The first three accounts created are automatically promoted to ADMIN** by a database trigger. The register page closes after those three accounts; later teachers are added from **Teachers → Invite Teacher** (server-side admin API; admins stay logged in).
 
 > **Security:** Never commit `.env.local`, service-role keys, or real student data. The service-role key is used only inside `src/app/api/admin/*` server routes. RLS is enabled on all tables; only authenticated users can read/write.
->
-> After onboarding, in Supabase **Authentication → Providers → Email** you can turn **off "Allow new users to sign up"** so nobody can self-register — accounts are then created only by an admin.
 
 ## Deploy on Netlify (no manual file running)
 
@@ -114,7 +112,7 @@ npm run build                # production build (type-checks too)
 
 - `profiles(id FK auth.users, email, full_name, role admin|teacher, avatar_url, timestamps)`
 - `skill_categories(id, name unique, description, icon, color, created_by, timestamps)`
-- `students(id, full_name, class, section, roll_number, phone_number, category_id FK restrict, description, achievements, notes, photo_url, photo_path, created_by, timestamps, unique(class,section,roll_number))`
+- `students(id, full_name, class, section, roll_number, phone_number, category_id FK restrict, description, achievements, notes, rating 0.5–5 in half-star steps, photo_url, photo_path, created_by, timestamps, unique(class,section,roll_number))`
 - `activity_logs(id, user_id, user_email, action, entity_type, entity_id, details jsonb, created_at)`
 - Storage bucket `student-photos` (public read, authenticated write)
 

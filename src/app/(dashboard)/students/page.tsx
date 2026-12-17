@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Plus, Download, Search } from "lucide-react";
-import { downloadCSV, studentSortValue } from "@/lib/utils";
+import { compareStudents, downloadCSV } from "@/lib/utils";
 import type { SkillCategory, Student } from "@/lib/types";
 import toast from "react-hot-toast";
 
@@ -51,7 +51,7 @@ export default function AllStudentsPage() {
       (s.full_name.toLowerCase().includes(q.toLowerCase()) || s.roll_number.toLowerCase().includes(q.toLowerCase())) &&
       (!cls || s.class === cls) && (!sec || s.section === sec) && (!cat || s.category_id === cat)
     );
-    return [...list].sort((a: any, b: any) => studentSortValue(a, sortKey).localeCompare(studentSortValue(b, sortKey)));
+    return [...list].sort((a, b) => compareStudents(a, b, sortKey));
   }, [students, q, cls, sec, cat, sortKey]);
 
   const paged = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -67,7 +67,7 @@ export default function AllStudentsPage() {
     toast.success("Student deleted"); setDeleting(null); load();
   }
   function exportCSV() {
-    downloadCSV("students.csv", filtered.map(s => ({ Name: s.full_name, Class: s.class, Section: s.section, Roll: s.roll_number, Phone: s.phone_number ?? "", Skill: s.category?.name ?? "", Added: s.created_at })));
+    downloadCSV("students.csv", filtered.map(s => ({ Name: s.full_name, Class: s.class, Section: s.section, Roll: s.roll_number, Phone: s.phone_number ?? "", Skill: s.category?.name ?? "", Rating: s.rating ?? "", Added: s.created_at })));
     toast.success("CSV exported");
   }
 
@@ -87,7 +87,7 @@ export default function AllStudentsPage() {
         <Select value={sec} onChange={e=>{ setSec(e.target.value); setPage(1); }} className="w-32"><option value="">All sections</option>{sections.map(s=><option key={s} value={s}>{s}</option>)}</Select>
         <Select value={cat} onChange={e=>{ setCat(e.target.value); setPage(1); }} className="w-48"><option value="">All skills</option>{categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</Select>
       </div>
-      <StudentTable students={paged} sortKey={sortKey} setSortKey={setSortKey} onEdit={(s)=>{ setEditing(s); setOpen(true); }} onDelete={setDeleting} />
+      <StudentTable students={paged} sortKey={sortKey} setSortKey={key => { setSortKey(key); setPage(1); }} onEdit={(s)=>{ setEditing(s); setOpen(true); }} onDelete={setDeleting} />
       <div className="flex items-center justify-between text-sm">
         <span className="text-slate-500">Page {page} of {totalPages}</span>
         <div className="flex gap-2"><Button variant="outline" size="sm" disabled={page<=1} onClick={()=>setPage(p=>p-1)}>Previous</Button><Button variant="outline" size="sm" disabled={page>=totalPages} onClick={()=>setPage(p=>p+1)}>Next</Button></div>
