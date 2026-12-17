@@ -9,7 +9,8 @@ import { Avatar } from "@/components/ui/avatar";
 import { StudentRatingStars } from "@/components/students/StudentRatingStars";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Users, Layers, Plus, Search, UserPlus, FolderPlus, History } from "lucide-react";
+import { Logo } from "@/components/layout/Logo";
+import { Users, Layers, ArrowUpRight, UserPlus, FolderPlus, History, Sparkles, ShieldCheck } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 import type { Student, ActivityLog } from "@/lib/types";
 import { motion } from "framer-motion";
@@ -33,90 +34,126 @@ export default function DashboardPage() {
         supabase.from("activity_logs").select("*").order("created_at", { ascending: false }).limit(8),
       ]);
       const missing = [sCount.error, cCount.error, recentRes.error].some(
-        (e: any) => e && (e.code === "42P01" || e.code === "PGRST205" || String(e.message).includes("does not exist"))
+        (error: any) => error && (error.code === "42P01" || error.code === "PGRST205" || String(error.message).includes("does not exist"))
       );
       setSchemaMissing(missing);
       setTotalStudents(sCount.count ?? 0);
       setTotalCategories(cCount.count ?? 0);
-      setRecent((recentRes.data as any) ?? []);
+      setRecent((recentRes.data as Student[]) ?? []);
       setActivity((actRes.data as ActivityLog[]) ?? []);
       setLoading(false);
     })();
   }, [supabase]);
 
   const stats = [
-    { label: "Total Students", value: totalStudents, icon: Users, href: "/students", tint: "bg-flame-50 text-flame-600 dark:bg-flame-950/50 dark:text-flame-400" },
-    { label: "Skill Categories", value: totalCategories, icon: Layers, href: "/categories", tint: "bg-gold-100 text-gold-700 dark:bg-gold-950/50 dark:text-gold-400" },
+    { label: "Total students", value: totalStudents, note: "Across the school directory", icon: Users, href: "/students", accent: "gold" },
+    { label: "Skill categories", value: totalCategories, note: "Areas for students to explore", icon: Layers, href: "/categories", accent: "red" },
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="dashboard-page space-y-7">
       {schemaMissing && (
         <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-200">
           <strong>Database tables not found.</strong> Set <code>SUPABASE_DB_URL</code> in Netlify (migrations then run automatically on deploy), or apply all files in <code>supabase/migrations/</code> in filename order in the Supabase SQL Editor.
         </div>
       )}
-      <motion.div initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-navy-900 via-brand-800 to-brand-600 p-6 text-white shadow-soft lg:p-8">
-        <div className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full bg-gold-400/30 blur-2xl" />
-        <div className="pointer-events-none absolute -bottom-16 left-1/3 h-44 w-44 rounded-full bg-flame-500/20 blur-2xl" />
-        <div className="relative">
-          <h1 className="font-display text-2xl font-bold lg:text-3xl">Welcome back, {profile?.full_name ?? "Teacher"}</h1>
-          <div className="mt-3 h-1 w-16 rounded-full bg-gradient-to-r from-gold-400 to-flame-500" />
-          <p className="mt-3 text-brand-100">Manage students and their skills across all categories.</p>
-          <div className="mt-5 flex flex-wrap gap-2">
-            <Link href="/students"><Button size="sm" className="bg-gold-500 text-navy-950 hover:bg-gold-400"><UserPlus className="h-4 w-4" /> Add Student</Button></Link>
-            <Link href="/categories"><Button variant="outline" size="sm" className="border-white/25 bg-white/10 text-white hover:bg-white/20"><FolderPlus className="h-4 w-4" /> New Category</Button></Link>
-            <Link href="/activity"><Button variant="ghost" size="sm" className="text-white hover:bg-white/10"><History className="h-4 w-4" /> Activity</Button></Link>
+
+      <section className="dashboard-hero">
+        <div aria-hidden="true" className="dashboard-hero-grid" />
+        <div aria-hidden="true" className="dashboard-hero-glow dashboard-hero-glow--gold" />
+        <div aria-hidden="true" className="dashboard-hero-glow dashboard-hero-glow--red" />
+        <div className="dashboard-hero-copy">
+          <div className="dashboard-hero-eyebrow"><span /><span>CM SHRI SCHOOL · STUDENT SKILLS PORTAL</span></div>
+          <h1>Every strength<br />has a <span>story.</span></h1>
+          <p>Welcome back, {profile?.full_name ?? "School staff"}. Discover the skills, milestones and possibility in every student.</p>
+          <div className="dashboard-hero-actions">
+            <Link href="/students"><Button size="md" className="dashboard-hero-primary"><UserPlus /> Explore students <ArrowUpRight /></Button></Link>
+            <Link href="/categories"><Button variant="outline" size="md" className="dashboard-hero-secondary"><FolderPlus /> Skill categories</Button></Link>
           </div>
         </div>
-      </motion.div>
+        <div className="dashboard-hero-art" aria-hidden="true">
+          <div className="dashboard-art-orbit dashboard-art-orbit--one"><span /></div>
+          <div className="dashboard-art-orbit dashboard-art-orbit--two"><span /></div>
+          <motion.div className="dashboard-school-card" whileHover={{ y: -5, rotate: -1 }} transition={{ type: "spring", stiffness: 240, damping: 18 }}>
+            <div className="dashboard-school-card-top"><span>OUR SCHOOL</span><Sparkles /></div>
+            <div className="dashboard-school-emblem"><Logo compact /></div>
+            <div className="dashboard-school-card-title">A place to<br /><span>find your spark.</span></div>
+            <div className="dashboard-school-card-rule" />
+            <div className="dashboard-school-card-bottom"><span><ShieldCheck /> {profile?.role === "admin" ? "ADMIN ACCESS" : "STAFF ACCESS"}</span><span>CM SHRI</span></div>
+          </motion.div>
+          <div className="dashboard-art-coordinate dashboard-art-coordinate--top">STUDENT SKILLS / SCHOOL PORTAL</div>
+          <div className="dashboard-art-coordinate dashboard-art-coordinate--bottom">KNOWLEDGE / PROGRESS / POSSIBILITY</div>
+        </div>
+        <div className="dashboard-hero-index"><span>01</span><i /> WELCOME TO YOUR WORKSPACE</div>
+      </section>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {stats.map(s => (
-          <Link key={s.label} href={s.href}>
-            <Card className="transition hover:shadow-soft">
-              <CardContent className="flex items-center gap-4 pt-5">
-                <div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${s.tint}`}><s.icon className="h-6 w-6" /></div>
-                <div>
-                  <div className="text-sm text-slate-500">{s.label}</div>
-                  <div className="font-display text-3xl font-bold">{loading ? "…" : s.value}</div>
+      <section className="dashboard-stat-grid" aria-label="School overview">
+        {stats.map((stat, index) => (
+          <Link key={stat.label} href={stat.href} className="dashboard-stat-link">
+            <Card className={`dashboard-stat-card dashboard-stat-card--${stat.accent}`}>
+              <CardContent className="dashboard-stat-content">
+                <div className="dashboard-stat-top">
+                  <span className="dashboard-stat-icon"><stat.icon /></span>
+                  <span className="dashboard-stat-arrow"><ArrowUpRight /></span>
                 </div>
+                <div className="dashboard-stat-number">{loading ? <span className="dashboard-stat-loading">—</span> : new Intl.NumberFormat("en-IN").format(stat.value ?? 0)}</div>
+                <div className="dashboard-stat-label">{stat.label}</div>
+                <div className="dashboard-stat-note">{stat.note}</div>
+                <span className="dashboard-stat-index">0{index + 1} / OVERVIEW</span>
               </CardContent>
             </Card>
           </Link>
         ))}
-      </div>
+      </section>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card>
-          <CardContent className="pt-5">
-            <div className="mb-3 flex items-center justify-between"><h2 className="font-display font-semibold">Recently added students</h2><Link href="/students" className="text-sm text-brand-600 hover:underline">View all</Link></div>
-            {loading ? <div className="space-y-2"><Skeleton className="h-12" /><Skeleton className="h-12" /><Skeleton className="h-12" /></div> :
-              recent.length === 0 ? <EmptyState title="No students yet" hint="Add your first student with the quick action above." /> :
-              <ul className="divide-y divide-slate-100 dark:divide-slate-800">
-                {recent.map(s => (
-                  <li key={s.id} className="flex items-center gap-3 py-3">
-                    <Avatar name={s.full_name} src={s.photo_url} size="sm" />
-                    <div className="min-w-0 flex-1"><div className="truncate font-medium">{s.full_name}</div><div className="text-xs text-slate-500">{s.category?.name ?? ""} • Class {s.class}-{s.section}</div><div className="mt-1"><StudentRatingStars rating={s.rating} /></div></div>
-                    <span className="text-xs text-slate-400">{formatDate(s.created_at)}</span>
+      <section className="dashboard-feed-grid">
+        <Card className="dashboard-feed-card">
+          <CardContent className="dashboard-feed-content">
+            <div className="dashboard-feed-heading">
+              <div><span className="page-kicker">THE DIRECTORY</span><h2>Recently added</h2><p>The latest students in your school workspace.</p></div>
+              <Link href="/students" className="dashboard-feed-link">Full directory <ArrowUpRight /></Link>
+            </div>
+            {loading ? <div className="space-y-3"><Skeleton className="h-14" /><Skeleton className="h-14" /><Skeleton className="h-14" /></div> :
+              recent.length === 0 ? <EmptyState title="A new chapter starts here" hint="Add the first student to begin building your skills directory." /> :
+              <ul className="dashboard-student-list">
+                {recent.map((student, index) => (
+                  <li key={student.id} className="dashboard-student-row">
+                    <span className="dashboard-row-index">{String(index + 1).padStart(2, "0")}</span>
+                    <Avatar name={student.full_name} src={student.photo_url} size="sm" />
+                    <div className="min-w-0 flex-1">
+                      <Link href={`/students/${student.id}`} className="dashboard-student-name">{student.full_name}</Link>
+                      <div className="dashboard-student-meta">{student.category?.name ?? "Skill not selected"} <span /> Class {student.class}-{student.section}</div>
+                    </div>
+                    <div className="dashboard-student-rating"><StudentRatingStars rating={student.rating} /></div>
+                    <time className="dashboard-student-date">{formatDate(student.created_at)}</time>
                   </li>
                 ))}
               </ul>}
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="pt-5">
-            <div className="mb-3 flex items-center justify-between"><h2 className="font-display font-semibold">Recent activity</h2><Link href="/activity" className="text-sm text-brand-600 hover:underline">View all</Link></div>
-            {loading ? <div className="space-y-2"><Skeleton className="h-12" /><Skeleton className="h-12" /></div> :
-              activity.length === 0 ? <EmptyState title="No activity yet" hint="Actions like adding or editing records will appear here." /> :
-              <ul className="divide-y divide-slate-100 dark:divide-slate-800">
-                {activity.map(a => (
-                  <li key={a.id} className="py-3 text-sm"><span className="font-medium capitalize">{a.action}</span> <span className="text-slate-500">{a.entity_type}</span> <span className="text-slate-400">• {a.user_email ?? ""}</span><div className="text-xs text-slate-400">{formatDate(a.created_at)}</div></li>
+
+        <Card className="dashboard-feed-card dashboard-activity-card">
+          <CardContent className="dashboard-feed-content">
+            <div className="dashboard-feed-heading">
+              <div><span className="page-kicker">SCHOOL WORKSPACE</span><h2>Recent activity</h2><p>A live trail of the latest updates.</p></div>
+              <Link href="/activity" className="dashboard-feed-link" aria-label="View all activity">View all <ArrowUpRight /></Link>
+            </div>
+            {loading ? <div className="space-y-3"><Skeleton className="h-12" /><Skeleton className="h-12" /></div> :
+              activity.length === 0 ? <EmptyState title="No activity yet" hint="Actions such as adding or updating a record will appear here." /> :
+              <ul className="dashboard-activity-list">
+                {activity.map(item => (
+                  <li key={item.id} className="dashboard-activity-row">
+                    <span className="dashboard-activity-marker"><History /></span>
+                    <div className="min-w-0 flex-1">
+                      <div className="dashboard-activity-action"><strong>{item.action.replaceAll("_", " ")}</strong><span>{item.entity_type.replaceAll("_", " ")}</span></div>
+                      <div className="dashboard-activity-meta">{item.user_email ?? "School staff"} <span /> {formatDate(item.created_at)}</div>
+                    </div>
+                  </li>
                 ))}
               </ul>}
           </CardContent>
         </Card>
-      </div>
+      </section>
     </div>
   );
 }

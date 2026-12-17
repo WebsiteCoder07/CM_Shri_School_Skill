@@ -11,12 +11,21 @@ export function Dialog({ open, onClose, children, title }: { open: boolean; onCl
   return (
     <AnimatePresence>
       {open && (
-        <motion.div className="fixed inset-0 z-50 flex items-center justify-center p-4" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}>
-          <div className="absolute inset-0 bg-navy-950/60 backdrop-blur-sm" onClick={onClose} />
-          <motion.div initial={{opacity:0, y:16, scale:0.98}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:8,scale:0.98}} className="relative w-full max-w-lg rounded-2xl bg-white p-6 shadow-soft dark:bg-slate-900 max-h-[90vh] overflow-y-auto">
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="font-display text-lg font-semibold">{title}</h3>
-              <button onClick={onClose} className="rounded-lg p-1 hover:bg-slate-100 dark:hover:bg-slate-800"><X className="h-5 w-5" /></button>
+        <motion.div className="fixed inset-0 z-50 flex items-center justify-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <div className="absolute inset-0 bg-navy-950/65 backdrop-blur-md" onClick={onClose} />
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={title ?? "Dialog"}
+            initial={{ opacity: 0, y: 20, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.98 }}
+            transition={{ type: "spring", stiffness: 280, damping: 24 }}
+            className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[1.55rem] border border-slate-200/80 bg-white p-6 shadow-[0_32px_90px_rgba(16,28,42,.28)] dark:border-slate-700 dark:bg-slate-900"
+          >
+            <div className="mb-5 flex items-center justify-between border-b border-slate-100 pb-4 dark:border-slate-800">
+              <h3 className="font-display text-lg font-semibold tracking-tight">{title}</h3>
+              <button type="button" onClick={onClose} aria-label="Close dialog" className="icon-button h-9 w-9 rounded-xl"><X className="h-4 w-4" /></button>
             </div>
             {children}
           </motion.div>
