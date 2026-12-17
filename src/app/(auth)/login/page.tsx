@@ -21,7 +21,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (searchParams.get("error")) toast.error("Sign-in didn't complete. Please try again.");
-    // Detect first-ever visit (no accounts yet) so we can invite the owner to create the first admin.
+    // Detect open admin spots (fewer than 3 accounts) so visitors can create an admin account.
     supabase.rpc("is_bootstrap").then(({ data, error }) => {
       if (!error && data === true) setFirstRun(true);
     });
@@ -52,8 +52,8 @@ export default function LoginPage() {
         <p className="mt-1 text-center text-sm text-slate-500">Sign in to manage students and skills</p>
         {firstRun && (
           <div className="mt-4 rounded-xl bg-brand-50 px-4 py-3 text-center text-sm text-brand-800 dark:bg-brand-950/40 dark:text-brand-200">
-            First time here?{" "}
-            <Link href="/register" className="font-semibold underline">Create the first admin account →</Link>
+            New here?{" "}
+            <Link href="/register" className="font-semibold underline">Create an admin account →</Link>
           </div>
         )}
         <div className="mt-6"><GoogleButton /></div>

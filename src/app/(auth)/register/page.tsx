@@ -14,7 +14,7 @@ import toast from "react-hot-toast";
 type Phase = "checking" | "setup" | "bootstrap" | "restricted" | "admin";
 
 // Account creation is restricted to authorised administrators (server-enforced).
-// The very first account (bootstrap) may be created by anyone — it becomes ADMIN.
+// The first three accounts (bootstrap) may be created by anyone — they become ADMINs.
 export default function RegisterPage() {
   const router = useRouter();
   const supabase = createClient();
@@ -117,7 +117,7 @@ export default function RegisterPage() {
           <>
             <p className="mt-1 text-center text-sm text-slate-500">
               {isBootstrap
-                ? "Welcome! This first account becomes the school administrator — no manual setup needed."
+                ? "Welcome! The first three accounts become school administrators — no manual setup needed."
                 : "Admin-only. Create individual teacher accounts — each teacher signs in with their own credentials."}
             </p>
             {isBootstrap && <div className="mt-4"><GoogleButton label="Sign up with Google (becomes admin)" /></div>}
