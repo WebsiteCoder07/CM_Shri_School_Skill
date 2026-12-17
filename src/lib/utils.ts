@@ -13,6 +13,16 @@ export function studentSortValue(s: any, key: string): string {
   if (key === "updated_at" || key === "created_at") return String(s?.[key] ?? "");
   return String(s?.[key] ?? "");
 }
+
+export function compareStudents(a: any, b: any, key: string): number {
+  if (key === "rating") {
+    // Higher-rated students first; unrated students stay at the bottom.
+    const ratingA = typeof a?.rating === "number" ? a.rating : -1;
+    const ratingB = typeof b?.rating === "number" ? b.rating : -1;
+    return ratingB - ratingA || String(a?.full_name ?? "").localeCompare(String(b?.full_name ?? ""));
+  }
+  return studentSortValue(a, key).localeCompare(studentSortValue(b, key));
+}
 export function downloadCSV(filename: string, rows: Record<string, unknown>[]) {
   if (!rows.length) return;
   const headers = Object.keys(rows[0]);
