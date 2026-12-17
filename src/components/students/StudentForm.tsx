@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { Input, Textarea, Select, Label } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
+import { StudentRatingStars } from "@/components/students/StudentRatingStars";
 import type { SkillCategory, Student } from "@/lib/types";
 import toast from "react-hot-toast";
 
@@ -17,6 +18,7 @@ export function StudentForm({ categories, initial, defaultCategoryId, onDone }: 
   const [loading, setLoading] = useState(false);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(initial?.photo_url ?? null);
+  const [ratingDraft, setRatingDraft] = useState(initial?.rating == null ? "" : Number(initial.rating).toFixed(1));
   const [form, setForm] = useState({
     full_name: initial?.full_name ?? "",
     class: initial?.class ?? "",
@@ -46,6 +48,13 @@ export function StudentForm({ categories, initial, defaultCategoryId, onDone }: 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!form.full_name.trim() || !form.class.trim() || !form.roll_number.trim() || !form.category_id) { toast.error("Please fill required fields"); return; }
+    if (profile?.role === "admin" && ratingDraft !== "") {
+      const rating = Number(ratingDraft);
+      if (!Number.isFinite(rating) || rating < 0.5 || rating > 5 || !Number.isInteger(rating * 2)) {
+        toast.error("Choose a rating from 0.5 to 5 stars in half-star steps");
+        return;
+      }
+    }
     setLoading(true);
     try {
       let photo_url = initial?.photo_url ?? null;
@@ -61,7 +70,10 @@ export function StudentForm({ categories, initial, defaultCategoryId, onDone }: 
           await supabase.storage.from("student-photos").remove([initial.photo_path]);
         }
       }
-      const payload = { ...form, phone_number: form.phone_number || null, description: form.description || null, achievements: form.achievements || null, notes: form.notes || null, photo_url, photo_path };
+      const basePayload = { ...form, phone_number: form.phone_number || null, description: form.description || null, achievements: form.achievements || null, notes: form.notes || null, photo_url, photo_path };
+      const payload = profile?.role === "admin"
+        ? { ...basePayload, rating: ratingDraft === "" ? null : Number(ratingDraft) }
+        : basePayload;
       if (initial) {
         const { error } = await supabase.from("students").update(payload).eq("id", initial.id);
         if (error) throw error;
@@ -113,6 +125,32 @@ export function StudentForm({ categories, initial, defaultCategoryId, onDone }: 
           </Select>
         </div>
       </div>
+      <section className="student-rating-editor" aria-labelledby="student-form-rating-title">
+        <div className="student-rating-editor__intro">
+          <div>
+            <span className="page-kicker">STUDENT SPOTLIGHT</span>
+            <h3 id="student-form-rating-title" className="mt-1 font-display text-base font-semibold">Student rating</h3>
+            <p className="mt-1 text-xs text-slate-500">Optional · Half-star steps · Visible to school staff</p>
+          </div>
+          <StudentRatingStars rating={profile?.role === "admin" ? (ratingDraft === "" ? null : Number(ratingDraft)) : initial?.rating} size="md" />
+        </div>
+        {profile?.role === "admin" ? (
+          <div className="student-rating-editor__control">
+            <div className="student-rating-select-wrap">
+              <Label htmlFor="student-form-rating">Set a rating</Label>
+              <Select id="student-form-rating" value={ratingDraft} onChange={event => setRatingDraft(event.target.value)} disabled={loading}>
+                <option value="">Not rated</option>
+                {Array.from({ length: 10 }, (_, index) => {
+                  const value = (index + 1) / 2;
+                  return <option key={value} value={value.toFixed(1)}>{value.toFixed(1)} {value === 1 ? "star" : "stars"}</option>;
+                })}
+              </Select>
+            </div>
+          </div>
+        ) : (
+          <p className="student-rating-admin-note">Only administrators can set or change a student rating.</p>
+        )}
+      </section>
       <div><Label>Description</Label><Textarea value={form.description} onChange={e=>set("description", e.target.value)} /></div>
       <div><Label>Achievements</Label><Textarea value={form.achievements} onChange={e=>set("achievements", e.target.value)} /></div>
       <div><Label>Additional notes</Label><Textarea value={form.notes} onChange={e=>set("notes", e.target.value)} /></div>

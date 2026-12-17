@@ -5,9 +5,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { createClient, SUPABASE_CONFIGURED } from "@/lib/supabase/client";
 import { Input, Label } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Logo } from "@/components/layout/Logo";
 import { SetupNotice } from "@/components/layout/SetupNotice";
 import { GoogleButton } from "@/components/auth/GoogleButton";
+import { AuthFrame } from "@/components/auth/AuthFrame";
+import { ArrowRight, LockKeyhole } from "lucide-react";
 import toast from "react-hot-toast";
 
 export default function LoginPage() {
@@ -38,37 +39,35 @@ export default function LoginPage() {
     router.push("/dashboard"); router.refresh();
   }
 
-  if (!SUPABASE_CONFIGURED) {
-    return <SetupNotice title="Connect Supabase to go live" />;
-  }
+  if (!SUPABASE_CONFIGURED) return <SetupNotice title="Connect Supabase to go live" />;
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-brand-50 via-white to-navy-100 p-4 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
-      <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-gold-300/40 blur-3xl dark:bg-gold-900/30" />
-      <div className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-flame-300/30 blur-3xl dark:bg-flame-900/30" />
-      <div className="relative w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 shadow-soft dark:border-slate-800 dark:bg-slate-900">
-        <div className="mb-6 flex justify-center"><Logo /></div>
-        <h1 className="text-center font-display text-2xl font-bold">Teacher Login</h1>
-        <p className="mt-1 text-center text-sm text-slate-500">Sign in to manage students and skills</p>
-        {firstRun && (
-          <div className="mt-4 rounded-xl bg-brand-50 px-4 py-3 text-center text-sm text-brand-800 dark:bg-brand-950/40 dark:text-brand-200">
-            New here?{" "}
-            <Link href="/register" className="font-semibold underline">Create an admin account →</Link>
-          </div>
-        )}
-        <div className="mt-6"><GoogleButton /></div>
-        <div className="my-5 flex items-center gap-3 text-xs uppercase tracking-wide text-slate-400"><div className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />or<div className="h-px flex-1 bg-slate-200 dark:bg-slate-700" /></div>
-        <form onSubmit={submit} className="space-y-4">
-          <div><Label>Email</Label><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" /></div>
-          <div><Label>Password</Label><Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" /></div>
-          <Button className="w-full" disabled={loading}>{loading ? "Signing in…" : "Sign in"}</Button>
-        </form>
-        <div className="mt-4 flex justify-between text-sm">
-          <Link href="/forgot-password" className="text-brand-600 hover:underline">Forgot password?</Link>
-          <Link href="/register" className="text-brand-600 hover:underline">Create account (admin)</Link>
-        </div>
-        <p className="mt-6 text-center text-xs text-slate-400">Access is restricted to authorised school personnel.</p>
+    <AuthFrame>
+      <div className="auth-form-heading">
+        <span className="auth-form-eyebrow"><LockKeyhole /> STAFF SIGN IN</span>
+        <h1>Welcome back.</h1>
+        <p>Sign in to manage students and skills.</p>
       </div>
-    </div>
+      {firstRun && (
+        <div className="auth-bootstrap-banner">
+          <div><span className="auth-banner-indicator" /><span>Admin onboarding is open</span></div>
+          <Link href="/register">Create an admin account <ArrowRight /></Link>
+        </div>
+      )}
+      <div className="auth-google-button"><GoogleButton /></div>
+      <div className="auth-divider"><span /> or continue with email <span /></div>
+      <form onSubmit={submit} className="space-y-4">
+        <div><Label htmlFor="login-email">Email address</Label><Input id="login-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" placeholder="you@school.edu" /></div>
+        <div>
+          <div className="auth-label-row"><Label htmlFor="login-password">Password</Label><Link href="/forgot-password">Forgot password?</Link></div>
+          <Input id="login-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" placeholder="Enter your password" />
+        </div>
+        <Button className="auth-submit-button w-full" disabled={loading}>{loading ? "Signing in…" : <>Sign in to workspace <ArrowRight /></>}</Button>
+      </form>
+      <div className="auth-form-bottom">
+        <span>Access is restricted to authorised school personnel.</span>
+        <Link href="/register">Create account</Link>
+      </div>
+    </AuthFrame>
   );
 }

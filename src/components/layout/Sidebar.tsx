@@ -1,8 +1,10 @@
 "use client";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Layers, Users, UserCog, History, Settings, LogOut, Menu, X } from "lucide-react";
+import { LayoutDashboard, Layers, Users, UserCog, History, Settings, LogOut, Menu, X, ArrowUpRight } from "lucide-react";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { Avatar } from "@/components/ui/avatar";
 import { Logo } from "./Logo";
 import { useState } from "react";
 
@@ -19,38 +21,63 @@ export function Sidebar() {
   const pathname = usePathname();
   const { profile, signOut } = useAuth();
   const [open, setOpen] = useState(false);
-  const visible = links.filter(l => !l.adminOnly || profile?.role === "admin");
-  const Nav = (
-    <nav className="flex flex-col gap-1 p-4">
-      {visible.map(l => {
-        const active = pathname === l.href || pathname.startsWith(l.href + "/");
-        return (
-          <Link key={l.href} href={l.href} onClick={()=>setOpen(false)} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${active ? "bg-brand-600 text-white shadow-sm" : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"}`}>
-            <l.icon className="h-5 w-5" /> {l.label}
-          </Link>
-        );
-      })}
-      <button onClick={signOut} className="mt-4 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-flame-600 hover:bg-flame-50 dark:hover:bg-flame-950/30">
-        <LogOut className="h-5 w-5" /> Logout
-      </button>
-    </nav>
-  );
+  const visible = links.filter(link => !link.adminOnly || profile?.role === "admin");
+
   return (
     <>
-      <div className="flex items-center justify-between p-4 lg:hidden border-b dark:border-slate-800">
+      <div className="mobile-sidebar-bar lg:hidden">
         <Logo />
-        <button onClick={()=>setOpen(!open)} className="rounded-lg p-2 hover:bg-slate-100 dark:hover:bg-slate-800">{open ? <X className="h-5 w-5"/> : <Menu className="h-5 w-5"/>}</button>
+        <button type="button" onClick={() => setOpen(value => !value)} className="icon-button" aria-label={open ? "Close navigation menu" : "Open navigation menu"} aria-expanded={open}>
+          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
       </div>
-      {open && <div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={()=>setOpen(false)} />}
-      <aside className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col -translate-x-full bg-white border-r dark:bg-slate-900 dark:border-slate-800 transition-transform lg:translate-x-0 lg:static ${open ? "translate-x-0" : ""}`}>
-        <div className="hidden lg:block p-4 border-b dark:border-slate-800"><Logo /></div>
-        {Nav}
-        <div className="mt-auto p-4">
-          <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800">
-            <div className="text-sm font-medium truncate">{profile?.full_name}</div>
-            <div className="text-xs text-slate-500 truncate">{profile?.email}</div>
-            <span className="mt-2 inline-block rounded-full bg-brand-100 px-2 py-0.5 text-xs font-medium text-brand-700 capitalize">{profile?.role}</span>
+      {open && <button type="button" className="sidebar-scrim lg:hidden" aria-label="Close navigation menu" onClick={() => setOpen(false)} />}
+      <aside className={`portal-sidebar ${open ? "portal-sidebar--open" : ""}`}>
+        <div className="sidebar-brand hidden lg:flex"><Logo /></div>
+        <div className="sidebar-school-mark">
+          <span className="sidebar-mark-dot" />
+          <span>STUDENT SKILLS PORTAL</span>
+          <span className="sidebar-mark-line" />
+        </div>
+        <nav className="sidebar-nav" aria-label="Main navigation">
+          <p className="sidebar-nav-label">WORKSPACE</p>
+          <div className="sidebar-link-list">
+            {visible.map(link => {
+              const active = pathname === link.href || pathname.startsWith(link.href + "/");
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setOpen(false)}
+                  aria-current={active ? "page" : undefined}
+                  className={`sidebar-link ${active ? "sidebar-link--active" : ""}`}
+                >
+                  <span className="sidebar-link-icon"><link.icon /></span>
+                  <span>{link.label}</span>
+                  {active && <span className="sidebar-active-indicator" />}
+                </Link>
+              );
+            })}
           </div>
+        </nav>
+        <div className="sidebar-note">
+          <div className="sidebar-note-emblem"><Layers /></div>
+          <span className="page-kicker">EVERY SKILL MATTERS</span>
+          <p>Recognise the spark.<br /><strong>Make room to grow.</strong></p>
+          <ArrowUpRight className="sidebar-note-arrow" />
+        </div>
+        <div className="sidebar-account">
+          <div className="sidebar-account-details">
+            <Avatar name={profile?.full_name ?? "School Staff"} src={profile?.avatar_url} size="sm" />
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-sm font-semibold text-slate-800 dark:text-slate-100">{profile?.full_name ?? "School staff"}</div>
+              <div className="truncate text-[11px] text-slate-500 dark:text-slate-400">{profile?.email ?? "Signed in"}</div>
+            </div>
+            <span className="sidebar-role-badge">{profile?.role ?? "staff"}</span>
+          </div>
+          <button type="button" onClick={signOut} className="sidebar-signout">
+            <LogOut className="h-4 w-4" /> Sign out
+          </button>
         </div>
       </aside>
     </>
